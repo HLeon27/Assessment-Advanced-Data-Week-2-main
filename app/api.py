@@ -3,7 +3,12 @@ import logging
 
 from flask import Flask, jsonify, request
 
-from app.api_functions import error_response, parse_quantity, parse_sale_date
+from app.api_functions import (
+    check_database,
+    error_response,
+    parse_quantity,
+    parse_sale_date,
+)
 from app.db import get_connection
 from app.repository import record_sale
 from app.services.periods import parse_period
@@ -28,6 +33,7 @@ def index():
             "message": "Welcome to Pangolin Protections API",
             "endpoints": {
                 "POST /log": "Record a sale (postcode, sku, quantity, optional date)",
+                "GET /health": "Check the API and its database are up",
                 "GET /report": (
                     "Sales summary and forecast "
                     "(?month=&year=, ?quarter=&year= or ?year=)"
@@ -35,6 +41,14 @@ def index():
             },
         }
     )
+
+
+@app.get("/health")
+def health():
+    """Report whether the API can reach its database."""
+    if check_database():
+        return jsonify({"status": "ok", "database": "up"})
+    return jsonify({"status": "unavailable", "database": "down"}), 503
 
 
 @app.post("/log")

@@ -51,3 +51,6 @@
     - Fallback accuracy limit: for an unknown full postcode the county is that of a nearby postcode, which can be wrong near a county boundary.
 
 - Added `GET /` returning a JSON welcome ("Welcome to Pangolin Protections API") and the list of endpoints, so hitting the server in a browser does not look broken.
+
+- Added `GET /health` (200 when `SELECT 1` succeeds, 503 otherwise; the check lives in `api_functions.check_database`). Verified against the live DB and with an unreachable port.
+- Replaced README.md (it only held the assessment brief) with a short run guide: venv, `.env`, `createdb pangolin`, `python -m app.setup_db`, `python run.py`, endpoints, forecast method, differences from the old server and tests. The brief remains in git history.

@@ -10,6 +10,7 @@ def test_root_welcomes_and_lists_endpoints(client) -> None:
     assert body["message"] == "Welcome to Pangolin Protections API"
     assert body["endpoints"] == {
         "POST /log": "Record a sale (postcode, sku, quantity, optional date)",
+        "GET /health": "Check the API and its database are up",
         "GET /report": "Sales summary and forecast (?month=&year=, ?quarter=&year= or ?year=)",
     }
 
