@@ -42,3 +42,10 @@
     - Invalid period arguments (missing year, month and quarter together, out of range) return 400.
 
 - Code structure rule: `app/app.py` contains only the API routes; every helper they use lives in `app/app_functions.py`. `app = Flask(__name__)` is a module-level global (no app factory). Run with `flask --app app.app run`.
+
+- Acceptance check of `/report` against the sample CSVs and Q2 PDF (loaded with a throwaway script, then removed from the DB).
+    - 56 of the 132 May/June rows had full postcodes unknown to postcodes.io (the sample data is partly synthetic). Strict rejection would have lost 42% of the sales.
+    - Decision: if the full postcode is unknown but its outward code exists (e.g. GU5), use the county of the nearest real postcode to that outward code and log a warning; if the outward code does not exist, reject with a 400 as before. The old code silently defaulted to Hampshire, which we do not do.
+    - Result: 124 of 132 rows loaded. The 8 rejected rows have non-existent outward codes (GU13, SO33, SO44, SO47, SO48, SO49): May 126 units vs the PDF 132 (6 units in rejected rows), June 111 vs 123 (12 units in rejected rows). The gaps are exactly the rejected rows.
+    - Per-county figures differ from the PDF because it labels some areas differently (e.g. a single East Yorkshire line, where we report Hull and East Riding separately under `north_east`).
+    - Fallback accuracy limit: for an unknown full postcode the county is that of a nearby postcode, which can be wrong near a county boundary.
