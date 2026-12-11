@@ -1,0 +1,18 @@
+{
+  "name": "retail-utility-server",
+  "version": "1.0.0",
+  "description": "Utility server for retail organisation",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.6",
+    "http": "0.0.1-security"
+  }
+}
