@@ -8,8 +8,8 @@ import pytest
 @pytest.fixture(name="deps")
 def deps_fixture():
     """Patch the connection and report builder used by /report."""
-    with patch("app.app.get_connection") as get_connection, patch(
-        "app.app.build_report"
+    with patch("app.api.get_connection") as get_connection, patch(
+        "app.api.build_report"
     ) as build:
         build.return_value = {"period": {"label": "2026-05"}}
         yield {"connection": get_connection, "build": build}

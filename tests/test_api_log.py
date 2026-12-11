@@ -13,9 +13,9 @@ VALID = {"postcode": "GU1 1AA", "sku": "42816593", "quantity": 2}
 @pytest.fixture(name="deps")
 def deps_fixture():
     """Patch lookup, connection and repository used by /log."""
-    with patch("app.app.lookup_postcode") as lookup, patch(
-        "app.app.get_connection"
-    ) as get_connection, patch("app.app.record_sale") as record:
+    with patch("app.api.lookup_postcode") as lookup, patch(
+        "app.api.get_connection"
+    ) as get_connection, patch("app.api.record_sale") as record:
         lookup.return_value = COUNTY
         record.return_value = 42
         yield {"lookup": lookup, "connection": get_connection, "record": record}

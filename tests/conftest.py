@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from app.app import app
+from app.api import app
 
 
 @pytest.fixture(name="client")

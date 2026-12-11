@@ -41,7 +41,7 @@
     - Unassigned sales are shown in the report and excluded from the allocation.
     - Invalid period arguments (missing year, month and quarter together, out of range) return 400.
 
-- Code structure rule: `app/app.py` contains only the API routes; every helper they use lives in `app/app_functions.py`. `app = Flask(__name__)` is a module-level global (no app factory). Run with `flask --app app.app run`.
+- Code structure rule: `app/api.py` contains only the API routes; every helper they use lives in `app/api_functions.py`. `app = Flask(__name__)` is a module-level global (no app factory). Run with `flask --app app.api run`.
 
 - Acceptance check of `/report` against the sample CSVs and Q2 PDF (loaded with a throwaway script, then removed from the DB).
     - 56 of the 132 May/June rows had full postcodes unknown to postcodes.io (the sample data is partly synthetic). Strict rejection would have lost 42% of the sales.

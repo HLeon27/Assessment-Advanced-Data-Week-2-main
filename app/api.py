@@ -3,7 +3,7 @@ import logging
 
 from flask import Flask, jsonify, request
 
-from app.app_functions import error_response, parse_quantity, parse_sale_date
+from app.api_functions import error_response, parse_quantity, parse_sale_date
 from app.db import get_connection
 from app.repository import record_sale
 from app.services.periods import parse_period
