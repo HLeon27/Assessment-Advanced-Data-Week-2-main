@@ -1,0 +1,24 @@
+- Use flask for API development
+- Use psycopg2 for PostgreSQL interactions
+- Use python-dotenv for environment variable management
+- Use requests for HTTP requests
+- Use pytest for testing, with pytest-cov for coverage
+- Stick to PEP 8 coding style guidelines
+- Use type hints where appropriate
+- Use f-strings for string formatting
+- Use function docstrings for documentation
+- Approach problems with a focus on readability, maintainability, and testability
+- Follow TDD principles for development
+- Seek project context in NOTES.md at repo root.
+- Use environment variables for sensitive information like database credentials and API keys.
+- Avoid hardcoding secrets in the codebase.
+- Use MagicMock from unittest.mock for mocking in tests 
+- Avoid interfering with data in tests, always mock it.
+- For fixtures use conftest.py
+- Keep tests isolated and independent from each other.
+- Use parameterized tests to cover multiple scenarios efficiently.
+- When writing code, commit frequently with clear and descriptive messages.
+- Review and refactor code regularly to maintain quality and consistency.
+- Always strive for 100% code quality score in pylint.
+- Use snake_case for variable and function names
+

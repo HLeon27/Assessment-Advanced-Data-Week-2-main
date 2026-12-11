@@ -1,0 +1,28 @@
+- First steps, decide on the approach for this project -> Agentic AI
+- Reason: Not enough time to code this all myself.
+- Next, direct AI to read all the correspondence and give a brief summary of goal, scope and requirements.
+- Configure copilot-instructions.md to follow coding style I am familiar with and like.
+- Make a quick overview .md file to track all deliverables. 
+- Fetched look up tables and converted to CSV so agent can read and access them (`lookuptablefortheukauthoritycodesfor2024.csv` at repo root).
+- Made the following decisions.
+    - Drop the SKU conversion endpoint. 
+    - Almost nobody used it so not worth having, will be documented in case anyone was actually using it.
+    - Add a /health endpoint to check system health and that it is running
+    - Provide peace of mind, previous program was temperamental.
+- AI analysed the sample CSVs and the Q2 PDF report.
+    - May and June match the PDF exactly. April has no CSV, so it can't be tested.
+    - PDF shows one warehouse per county, but in reality a county can have many.
+- Built the schema and seed (TDD, mocked DB tests; then verified against the real local DB).
+    - `db/schema.sql` and `db/seed.sql` are idempotent; run with `python -m app.setup_db`.
+    - Constraints checked for real: SKU format, quantity > 0, unique county code.
+    - Open: unmapped regions (East Midlands, West Midlands, East of England, Wales, Scotland, Northern Ireland) have no warehouse yet. Also open: how products are created (seeded vs on first sale).
+- More decisions.
+    - /log is POST only, as it records data rather than fetching it.
+    - A bad postcode returns a 4xx and nothing is logged.
+    - Many-to-many between counties and warehouses (`county_warehouse` link table).
+    - Counties are not hardcoded; they are created from the postcodes.io response so real data works.
+    - Region-to-warehouse mapping is seeded data, not code.
+    - Warehouses seeded as `north_east`, `south_east`, `south_west`, `london`, `north_west`.
+    - Stack is only Flask and psycopg2 (plus python-dotenv, requests, pytest). No Docker.
+    - Using the local Postgres for now: database `pangolin`, user `hectorleonvalle`, config via `.env` (git-ignored; `.env.example` committed).
+    - Map the region "Yorkshire and The Humber" to the `north_east` warehouse, so East Riding of Yorkshire matches the PDF. (An earlier note said to leave it unmapped; this replaces it.) Other regions follow the ONS-to-warehouse seed mapping.
