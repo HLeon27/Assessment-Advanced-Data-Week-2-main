@@ -18,7 +18,8 @@
     - Open: unmapped regions (East Midlands, West Midlands, East of England, Wales, Scotland, Northern Ireland) have no warehouse yet. Also open: how products are created (seeded vs on first sale).
 - Built SKU conversion, postcode lookup, repository and `POST /log` (TDD, mocked; 73 tests, 99% coverage, pylint 10/10).
     - Verified end to end against the local DB and the live postcodes.io API: Surrey, Hull and Hampshire were created on first use and linked to their warehouses.
-    - Decisions taken while continuing (to confirm): unknown SKUs in the valid format are created on first sale; counties in regions with no `region_warehouse` mapping are still recorded, just without a warehouse link; `/log` accepts JSON or form data and an optional `date` (YYYY-MM-DD, not in the future) so paper backlog can be entered; today is the default date.
+    - Decisions taken while continuing: unknown SKUs in the valid format are created on first sale (confirmed); `/log` accepts JSON or form data and an optional `date` (YYYY-MM-DD, not in the future) so paper backlog can be entered (confirmed); today is the default date.
+    - Unmapped regions: the sale is still recorded, a warning is logged, and `/report` will show it as "unassigned". Considered silently ignoring or rejecting such sales, but they are real orders from valid postcodes; dropping them would under-count demand and hide where the warehouse mapping has gaps. Wales, for example, comes back from postcodes.io with a null region.
     - postcodes.io quirk handled: a null county comes back with the placeholder code `E99999999`, so the district is used instead.
 - More decisions.
     - /log is POST only, as it records data rather than fetching it.

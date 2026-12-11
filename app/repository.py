@@ -1,5 +1,8 @@
 """Database access for recording sales."""
+import logging
 from datetime import date
+
+logger = logging.getLogger(__name__)
 
 
 def record_sale(
@@ -38,6 +41,14 @@ def record_sale(
                     "WHERE region = %s ON CONFLICT DO NOTHING",
                     (county_id, county["region"]),
                 )
+                if cursor.rowcount == 0:
+                    logger.warning(
+                        "No warehouse mapped for region %r (county %s, %s); "
+                        "sales there will be reported as unassigned",
+                        county["region"],
+                        county["name"],
+                        county["la_code"],
+                    )
 
             cursor.execute(
                 "INSERT INTO sale (sale_date, product_id, county_id, quantity) "

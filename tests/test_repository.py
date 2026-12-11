@@ -61,6 +61,39 @@ def test_values_are_passed_as_parameters(mock_connection: MagicMock) -> None:
         assert "Surrey" not in call.args[0]
 
 
+def test_unmapped_region_is_recorded_with_warning(
+    mock_connection: MagicMock, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A new county with no warehouse mapping is still saved, but flagged."""
+    cursor = cursor_of(mock_connection)
+    cursor.fetchone.side_effect = [(7,), (3, True), (42,)]
+    cursor.rowcount = 0
+
+    with caplog.at_level("WARNING"):
+        sale_id = record_sale(
+            mock_connection, date(2026, 5, 1), "C42816593000", 2, COUNTY
+        )
+
+    assert sale_id == 42
+    mock_connection.commit.assert_called_once()
+    assert "E10000030" in caplog.text
+    assert "South East" in caplog.text
+
+
+def test_mapped_region_does_not_warn(
+    mock_connection: MagicMock, caplog: pytest.LogCaptureFixture
+) -> None:
+    """No warning when the new county was linked to a warehouse."""
+    cursor = cursor_of(mock_connection)
+    cursor.fetchone.side_effect = [(7,), (3, True), (42,)]
+    cursor.rowcount = 1
+
+    with caplog.at_level("WARNING"):
+        record_sale(mock_connection, date(2026, 5, 1), "C42816593000", 2, COUNTY)
+
+    assert caplog.text == ""
+
+
 def test_rolls_back_on_error(mock_connection: MagicMock) -> None:
     """A failure mid-way leaves nothing half-written."""
     cursor_of(mock_connection).execute.side_effect = RuntimeError("boom")
