@@ -16,6 +16,10 @@
     - `db/schema.sql` and `db/seed.sql` are idempotent; run with `python -m app.setup_db`.
     - Constraints checked for real: SKU format, quantity > 0, unique county code.
     - Open: unmapped regions (East Midlands, West Midlands, East of England, Wales, Scotland, Northern Ireland) have no warehouse yet. Also open: how products are created (seeded vs on first sale).
+- Built SKU conversion, postcode lookup, repository and `POST /log` (TDD, mocked; 73 tests, 99% coverage, pylint 10/10).
+    - Verified end to end against the local DB and the live postcodes.io API: Surrey, Hull and Hampshire were created on first use and linked to their warehouses.
+    - Decisions taken while continuing (to confirm): unknown SKUs in the valid format are created on first sale; counties in regions with no `region_warehouse` mapping are still recorded, just without a warehouse link; `/log` accepts JSON or form data and an optional `date` (YYYY-MM-DD, not in the future) so paper backlog can be entered; today is the default date.
+    - postcodes.io quirk handled: a null county comes back with the placeholder code `E99999999`, so the district is used instead.
 - More decisions.
     - /log is POST only, as it records data rather than fetching it.
     - A bad postcode returns a 4xx and nothing is logged.
