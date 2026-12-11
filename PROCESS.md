@@ -56,3 +56,5 @@
 - Replaced README.md (it only held the assessment brief) with a short run guide: venv, `.env`, `createdb pangolin`, `python -m app.setup_db`, `python run.py`, endpoints, forecast method, differences from the old server and tests. The brief remains in git history.
 
 - Added a database-level rule that a sale date cannot be in the future: `CHECK (sale_date <= CURRENT_DATE)` on `sale`, matching the check already done in `/log`. `CREATE TABLE IF NOT EXISTS` does not change an existing table, so it was applied once to the local DB with `ALTER TABLE sale ADD CONSTRAINT sale_sale_date_check ...`; a fresh database gets it from `schema.sql`.
+
+- Added a short README.md to each folder we created (`app/`, `app/services/`, `tests/`, `db/`) describing what each file does and how to run it.
