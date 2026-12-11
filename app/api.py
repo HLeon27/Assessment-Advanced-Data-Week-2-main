@@ -20,6 +20,23 @@ logger = logging.getLogger(__name__)
 app = Flask(__name__)
 
 
+@app.get("/")
+def index():
+    """Welcome message listing the available endpoints."""
+    return jsonify(
+        {
+            "message": "Welcome to Pangolin Protections API",
+            "endpoints": {
+                "POST /log": "Record a sale (postcode, sku, quantity, optional date)",
+                "GET /report": (
+                    "Sales summary and forecast "
+                    "(?month=&year=, ?quarter=&year= or ?year=)"
+                ),
+            },
+        }
+    )
+
+
 @app.post("/log")
 def log_sale():
     """Record a sale from a postcode, SKU and quantity (JSON or form)."""

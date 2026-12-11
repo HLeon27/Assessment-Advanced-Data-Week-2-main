@@ -49,3 +49,5 @@
     - Result: 124 of 132 rows loaded. The 8 rejected rows have non-existent outward codes (GU13, SO33, SO44, SO47, SO48, SO49): May 126 units vs the PDF 132 (6 units in rejected rows), June 111 vs 123 (12 units in rejected rows). The gaps are exactly the rejected rows.
     - Per-county figures differ from the PDF because it labels some areas differently (e.g. a single East Yorkshire line, where we report Hull and East Riding separately under `north_east`).
     - Fallback accuracy limit: for an unknown full postcode the county is that of a nearby postcode, which can be wrong near a county boundary.
+
+- Added `GET /` returning a JSON welcome ("Welcome to Pangolin Protections API") and the list of endpoints, so hitting the server in a browser does not look broken.
