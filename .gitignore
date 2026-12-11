@@ -162,3 +162,6 @@ cython_debug/
 
 .venv
 *.DS_Store
+# Legacy app artefacts
+source_code/node_modules/
+source_code/retail.db
