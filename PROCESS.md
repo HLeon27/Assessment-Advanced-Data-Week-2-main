@@ -15,8 +15,10 @@
 - Built the schema and seed (TDD, mocked DB tests; then verified against the real local DB).
     - `db/schema.sql` and `db/seed.sql` are idempotent; run with `python -m app.setup_db`.
     - Constraints checked for real: SKU format, quantity > 0, unique county code.
-    - Open: unmapped regions (East Midlands, West Midlands, East of England, Wales, Scotland, Northern Ireland) have no warehouse yet. Also open: how products are created (seeded vs on first sale).
-- Built SKU conversion, postcode lookup, repository and `POST /log` (TDD, mocked; 73 tests, 99% coverage, pylint 10/10).
+    - Unmapped regions (East Midlands, West Midlands, East of England, Wales, Scotland, Northern Ireland) have no warehouse; handled by the unassigned rule below. Products are created on first sale (see below).
+    - Schema style: `id INT GENERATED ALWAYS AS IDENTITY` with a separate `PRIMARY KEY (id)`, and foreign keys declared as `FOREIGN KEY` lines at the bottom of each table rather than inline.
+    - `schema.sql` must stay free of `DROP DATABASE`, `CREATE DATABASE` and `\c`: the Python runner can't execute them and they are unsafe to re-run. The database is created once with `createdb pangolin`.
+- Built SKU conversion, postcode lookup, repository and `POST /log` (TDD, mocked; 75 tests, 99% coverage, pylint 10/10).
     - Verified end to end against the local DB and the live postcodes.io API: Surrey, Hull and Hampshire were created on first use and linked to their warehouses.
     - Decisions taken while continuing: unknown SKUs in the valid format are created on first sale (confirmed); `/log` accepts JSON or form data and an optional `date` (YYYY-MM-DD, not in the future) so paper backlog can be entered (confirmed); today is the default date.
     - Unmapped regions: the sale is still recorded, a warning is logged, and `/report` will show it as "unassigned". Considered silently ignoring or rejecting such sales, but they are real orders from valid postcodes; dropping them would under-count demand and hide where the warehouse mapping has gaps. Wales, for example, comes back from postcodes.io with a null region.
