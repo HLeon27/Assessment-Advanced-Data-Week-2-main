@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS product (
 
 CREATE TABLE IF NOT EXISTS sale (
     id INT GENERATED ALWAYS AS IDENTITY,
-    sale_date DATE NOT NULL,
+    sale_date DATE NOT NULL CHECK (sale_date <= CURRENT_DATE),
     product_id INT NOT NULL,
     county_id INT NOT NULL,
     quantity INT NOT NULL CHECK (quantity > 0),

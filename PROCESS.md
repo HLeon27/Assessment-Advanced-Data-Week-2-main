@@ -54,3 +54,5 @@
 
 - Added `GET /health` (200 when `SELECT 1` succeeds, 503 otherwise; the check lives in `api_functions.check_database`). Verified against the live DB and with an unreachable port.
 - Replaced README.md (it only held the assessment brief) with a short run guide: venv, `.env`, `createdb pangolin`, `python -m app.setup_db`, `python run.py`, endpoints, forecast method, differences from the old server and tests. The brief remains in git history.
+
+- Added a database-level rule that a sale date cannot be in the future: `CHECK (sale_date <= CURRENT_DATE)` on `sale`, matching the check already done in `/log`. `CREATE TABLE IF NOT EXISTS` does not change an existing table, so it was applied once to the local DB with `ALTER TABLE sale ADD CONSTRAINT sale_sale_date_check ...`; a fresh database gets it from `schema.sql`.

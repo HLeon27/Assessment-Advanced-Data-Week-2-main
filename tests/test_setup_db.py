@@ -64,6 +64,7 @@ def test_main_closes_connection_on_error(
         "CREATE TABLE IF NOT EXISTS product",
         "CREATE TABLE IF NOT EXISTS sale ",
         "CHECK (quantity > 0)",
+        "CHECK (sale_date <= CURRENT_DATE)",
         "la_code TEXT NOT NULL UNIQUE",
         "PRIMARY KEY (county_id, warehouse_id)",
         "CREATE INDEX IF NOT EXISTS idx_sale_sale_date",
