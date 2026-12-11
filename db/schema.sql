@@ -16,16 +16,19 @@ CREATE TABLE IF NOT EXISTS county (
 
 -- A county may be served by many warehouses and vice versa.
 CREATE TABLE IF NOT EXISTS county_warehouse (
-    county_id INT NOT NULL REFERENCES county (id) ON DELETE CASCADE,
-    warehouse_id INT NOT NULL REFERENCES warehouse (id) ON DELETE CASCADE,
-    PRIMARY KEY (county_id, warehouse_id)
+    county_id INT NOT NULL,
+    warehouse_id INT NOT NULL,
+    PRIMARY KEY (county_id, warehouse_id),
+    FOREIGN KEY (county_id) REFERENCES county (id) ON DELETE CASCADE,
+    FOREIGN KEY (warehouse_id) REFERENCES warehouse (id) ON DELETE CASCADE
 );
 
 -- Maps the postcodes.io "region" to the warehouse(s) serving it.
 CREATE TABLE IF NOT EXISTS region_warehouse (
     region TEXT NOT NULL,
-    warehouse_id INT NOT NULL REFERENCES warehouse (id) ON DELETE CASCADE,
-    PRIMARY KEY (region, warehouse_id)
+    warehouse_id INT NOT NULL,
+    PRIMARY KEY (region, warehouse_id),
+    FOREIGN KEY (warehouse_id) REFERENCES warehouse (id) ON DELETE CASCADE
 );
 
 -- SKU in the modern format: 'C' + 8 digits + '000'.
@@ -38,10 +41,12 @@ CREATE TABLE IF NOT EXISTS product (
 CREATE TABLE IF NOT EXISTS sale (
     id INT GENERATED ALWAYS AS IDENTITY,
     sale_date DATE NOT NULL,
-    product_id INT NOT NULL REFERENCES product (id),
-    county_id INT NOT NULL REFERENCES county (id),
+    product_id INT NOT NULL,
+    county_id INT NOT NULL,
     quantity INT NOT NULL CHECK (quantity > 0),
-    PRIMARY KEY (id)
+    PRIMARY KEY (id),
+    FOREIGN KEY (product_id) REFERENCES product (id),
+    FOREIGN KEY (county_id) REFERENCES county (id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_sale_sale_date ON sale (sale_date);
