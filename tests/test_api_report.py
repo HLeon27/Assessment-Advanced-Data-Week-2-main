@@ -3,22 +3,13 @@ from unittest.mock import patch
 
 import pytest
 
-from app.main import create_app
-
-
-@pytest.fixture(name="client")
-def client_fixture():
-    """Flask test client."""
-    app = create_app()
-    app.testing = True
-    return app.test_client()
 
 
 @pytest.fixture(name="deps")
 def deps_fixture():
     """Patch the connection and report builder used by /report."""
-    with patch("app.main.get_connection") as get_connection, patch(
-        "app.main.build_report"
+    with patch("app.app.get_connection") as get_connection, patch(
+        "app.app.build_report"
     ) as build:
         build.return_value = {"period": {"label": "2026-05"}}
         yield {"connection": get_connection, "build": build}

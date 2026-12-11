@@ -63,7 +63,7 @@ Add PK/FK, NOT NULL, UNIQUE (`sku`, `la_code`), `CHECK (quantity > 0)`, and an i
 
 **Layout:**
 ```
-app/{main,config,db,setup_db}.py
+app/{app,app_functions,config,db,setup_db}.py
 app/services/{sku,postcode,reports}.py
 db/{schema,seed}.sql
 tests/  requirements.txt  .env.example  README.md

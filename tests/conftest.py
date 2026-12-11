@@ -3,6 +3,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from app.app import app
+
+
+@pytest.fixture(name="client")
+def client_fixture():
+    """Flask test client for the API."""
+    app.testing = True
+    return app.test_client()
+
 
 @pytest.fixture
 def mock_connection() -> MagicMock:

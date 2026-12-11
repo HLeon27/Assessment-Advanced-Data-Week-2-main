@@ -4,27 +4,18 @@ from unittest.mock import patch
 
 import pytest
 
-from app.main import create_app
 from app.services.postcode import InvalidPostcodeError, PostcodeServiceError
 
 COUNTY = {"name": "Surrey", "la_code": "E10000030", "region": "South East"}
 VALID = {"postcode": "GU1 1AA", "sku": "42816593", "quantity": 2}
 
 
-@pytest.fixture(name="client")
-def client_fixture():
-    """Flask test client."""
-    app = create_app()
-    app.testing = True
-    return app.test_client()
-
-
 @pytest.fixture(name="deps")
 def deps_fixture():
     """Patch lookup, connection and repository used by /log."""
-    with patch("app.main.lookup_postcode") as lookup, patch(
-        "app.main.get_connection"
-    ) as get_connection, patch("app.main.record_sale") as record:
+    with patch("app.app.lookup_postcode") as lookup, patch(
+        "app.app.get_connection"
+    ) as get_connection, patch("app.app.record_sale") as record:
         lookup.return_value = COUNTY
         record.return_value = 42
         yield {"lookup": lookup, "connection": get_connection, "record": record}

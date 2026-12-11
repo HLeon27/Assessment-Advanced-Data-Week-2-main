@@ -40,3 +40,5 @@
     - A county served by several warehouses has its units split equally between them.
     - Unassigned sales are shown in the report and excluded from the allocation.
     - Invalid period arguments (missing year, month and quarter together, out of range) return 400.
+
+- Code structure rule: `app/app.py` contains only the API routes; every helper they use lives in `app/app_functions.py`. `app = Flask(__name__)` is a module-level global (no app factory). Run with `flask --app app.app run`.
