@@ -53,7 +53,7 @@ Add PK/FK, NOT NULL, UNIQUE (`sku`, `la_code`), `CHECK (quantity > 0)`, and an i
 
 **Endpoints:**
 - `POST /log` (POST only; body: postcode, sku, quantity). Returns a 4xx and records nothing if the postcode is invalid.
-- `GET /report` (`?month=&year=`, `?quarter=&year=`, `?year=`). Grouped by county, date and warehouse region.
+- `GET /report` (`?month=&year=`, `?quarter=&year=`, `?year=`). Summarises the period (units, orders, per warehouse and county, unassigned) and forecasts the next period of the same type with an allocation % per warehouse.
 - `GET /health` (nice to have; checks DB connectivity).
 
 **Decisions:**

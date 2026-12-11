@@ -1,10 +1,16 @@
 """Tests for the sales repository (all database access is mocked)."""
 from datetime import date
+from decimal import Decimal
 from unittest.mock import MagicMock
 
 import pytest
 
-from app.repository import record_sale
+from app.repository import (
+    fetch_totals,
+    fetch_units_by_warehouse_county,
+    fetch_warehouses,
+    record_sale,
+)
 
 COUNTY = {"name": "Surrey", "la_code": "E10000030", "region": "South East"}
 
@@ -103,3 +109,45 @@ def test_rolls_back_on_error(mock_connection: MagicMock) -> None:
 
     mock_connection.rollback.assert_called_once()
     mock_connection.commit.assert_not_called()
+
+
+def test_fetch_warehouses_returns_names_in_order(mock_connection: MagicMock) -> None:
+    """Warehouse regions come back as a plain list."""
+    cursor_of(mock_connection).fetchall.return_value = [("north_east",), ("london",)]
+
+    assert fetch_warehouses(mock_connection) == ["north_east", "london"]
+
+
+def test_fetch_totals_uses_half_open_date_range(mock_connection: MagicMock) -> None:
+    """Totals are read for [start, end) using query parameters."""
+    cursor = cursor_of(mock_connection)
+    cursor.fetchone.return_value = (396, 205)
+
+    totals = fetch_totals(mock_connection, date(2026, 4, 1), date(2026, 7, 1))
+
+    assert totals == {"units": 396, "orders": 205}
+    sql, params = cursor.execute.call_args.args
+    assert params == (date(2026, 4, 1), date(2026, 7, 1))
+    assert "sale_date >= %s" in sql
+    assert "sale_date < %s" in sql
+
+
+def test_fetch_units_splits_across_warehouses(mock_connection: MagicMock) -> None:
+    """Rows become dicts; units are floats and unassigned has no warehouse."""
+    cursor = cursor_of(mock_connection)
+    cursor.fetchall.return_value = [
+        ("south_east", "Surrey", Decimal("4.50")),
+        (None, "Cardiff", Decimal("2")),
+    ]
+
+    rows = fetch_units_by_warehouse_county(
+        mock_connection, date(2026, 5, 1), date(2026, 6, 1)
+    )
+
+    assert rows == [
+        {"warehouse": "south_east", "county": "Surrey", "units": 4.5},
+        {"warehouse": None, "county": "Cardiff", "units": 2.0},
+    ]
+    sql, params = cursor.execute.call_args.args
+    assert params == (date(2026, 5, 1), date(2026, 6, 1))
+    assert "warehouse_count" in sql

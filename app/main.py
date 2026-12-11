@@ -6,11 +6,13 @@ from flask import Flask, jsonify, request
 
 from app.db import get_connection
 from app.repository import record_sale
+from app.services.periods import parse_period
 from app.services.postcode import (
     InvalidPostcodeError,
     PostcodeServiceError,
     lookup_postcode,
 )
+from app.services.reports import build_report
 from app.services.sku import to_modern_sku
 
 logger = logging.getLogger(__name__)
@@ -85,5 +87,22 @@ def create_app() -> Flask:
             connection.close()
 
         return jsonify({"recorded": True, "sale_id": sale_id}), 201
+
+    @app.get("/report")
+    def report():
+        """Summarise a month, quarter or year and forecast the next period."""
+        try:
+            period = parse_period(request.args)
+        except ValueError as error:
+            return error_response(str(error), 400)
+
+        connection = get_connection()
+        try:
+            return jsonify(build_report(connection, period))
+        except Exception:  # pylint: disable=broad-exception-caught
+            logger.exception("Failed to build report")
+            return error_response("Could not build report", 500)
+        finally:
+            connection.close()
 
     return app

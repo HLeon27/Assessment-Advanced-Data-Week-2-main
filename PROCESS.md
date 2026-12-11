@@ -33,3 +33,10 @@
     - Stack is only Flask and psycopg2 (plus python-dotenv, requests, pytest). No Docker.
     - Using the local Postgres for now: database `pangolin`, user `hectorleonvalle`, config via `.env` (git-ignored; `.env.example` committed).
     - Map the region "Yorkshire and The Humber" to the `north_east` warehouse, so East Riding of Yorkshire matches the PDF. (An earlier note said to leave it unmapped; this replaces it.) Other regions follow the ONS-to-warehouse seed mapping.
+- Built `GET /report` (TDD, mocked; 121 tests, 99% coverage, pylint 10/10).
+    - Per tor.md the report does the forecasting: `?month=&year=`, `?quarter=&year=` or `?year=` summarises that period and forecasts the following period of the same type.
+    - Response: totals (units, orders), per-warehouse units, share, previous units, trend and counties, an "unassigned" block, and a forecast allocation per warehouse.
+    - Forecast method: projected units = current units adjusted by growth since the previous period (capped at +/-50%); allocation % = share of projected units. Trend is null when the previous period had no demand.
+    - A county served by several warehouses has its units split equally between them.
+    - Unassigned sales are shown in the report and excluded from the allocation.
+    - Invalid period arguments (missing year, month and quarter together, out of range) return 400.
